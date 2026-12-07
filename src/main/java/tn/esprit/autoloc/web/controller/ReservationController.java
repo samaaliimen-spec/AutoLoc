@@ -6,6 +6,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 import tn.esprit.autoloc.domain.Reservation;
 import tn.esprit.autoloc.service.ReservationService;
+import tn.esprit.autoloc.web.dto.ReservationDTO;
 
 import java.util.List;
 
@@ -47,5 +48,9 @@ public class ReservationController {
     @DeleteMapping("/{id}")
     public void delete(@PathVariable Long id) {
         reservationService.remove(id);
+    }
+    @GetMapping("/par-client/{idClient}")
+    public List<ReservationDTO> reservationsParClient(@PathVariable Long idClient) {
+        return reservationService.toDTOs(reservationService.reservationsParClient(idClient));
     }
 }

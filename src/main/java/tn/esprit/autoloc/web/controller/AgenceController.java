@@ -2,37 +2,66 @@ package tn.esprit.autoloc.web.controller;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.web.bind.annotation.*;
-import tn.esprit.autoloc.domain.Agence;
+import tn.esprit.autoloc.domain.*;
 import tn.esprit.autoloc.service.AgenceService;
+import tn.esprit.autoloc.web.dto.*;
 
+import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.List;
-@Tag(name = "Agences", description = "Gestion des agences")
+
+@Tag(name = "Agences")
 @RestController
 @RequestMapping("/agences")
 @RequiredArgsConstructor
 public class AgenceController {
 
     private final AgenceService agenceService;
-    @Operation(summary = "Lister les agences ", description = "Retourne tous les agences")
 
+    @Operation(summary = "Lister (DTO)")
     @GetMapping
-    public List<Agence> getAll() { return agenceService.retrieveAll(); }
-    @Operation(summary = "Retourner agence ", description = "retourne agence")
+    public List<AgenceDTO> getAll() {
+        return agenceService.getAgences();
+    }
 
+    @Operation(summary = "Retrouver par id (DTO)")
     @GetMapping("/{id}")
-    public Agence getOne(@PathVariable Long id) { return agenceService.retrieve(id); }
-    @Operation(summary = "AJouter agence ", description = "ajoute agence")
+    public AgenceDTO getOne(@PathVariable Long id) {
+        return agenceService.getAgence(id);
+    }
 
+    @Operation(summary = "Créer (DTO validé)")
     @PostMapping
-    public Agence create(@RequestBody Agence a) { return agenceService.add(a); }
-    @Operation(summary = "Modifier agence ", description = "modifie agence")
+    public AgenceDTO create(@Valid @RequestBody AgenceDTO dto) {
+        return agenceService.addAgence(dto);
+    }
 
+    @Operation(summary = "Modifier (DTO validé, id obligatoire)")
     @PutMapping
-    public Agence update(@RequestBody Agence a) { return agenceService.modify(a); }
-    @Operation(summary = "Supprimer agence ", description = "supprime agence")
+    public AgenceDTO update(@Valid @RequestBody AgenceDTO dto) {
+        return agenceService.modifyAgence(dto);
+    }
 
+    @Operation(summary = "Supprimer")
     @DeleteMapping("/{id}")
-    public void delete(@PathVariable Long id) { agenceService.remove(id); }
+    public void delete(@PathVariable Long id) {
+        agenceService.remove(id);
+    }
+
+    @GetMapping("/search/ville")
+    public List<AgenceDTO> parVille(@RequestParam String ville) {
+        return agenceService.toDTOs(agenceService.parVille(ville));
+    }
+    @GetMapping("/search/nom-se-termine-par")
+    public List<AgenceDTO> nomSeTerminePar(@RequestParam String suffixe) {
+        return agenceService.toDTOs(agenceService.nomSeTerminePar(suffixe));
+    }
+    @GetMapping("/stats/vehicules")
+    public List<StatAgenceDTO> nbVehiculesParAgence() {
+        return agenceService.nbVehiculesParAgence();
+    }
 }

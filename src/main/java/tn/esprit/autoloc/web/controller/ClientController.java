@@ -6,6 +6,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 import tn.esprit.autoloc.domain.Client;
 import tn.esprit.autoloc.service.ClientService;
+import tn.esprit.autoloc.web.dto.StatClientDTO;
 
 import java.util.List;
 @Tag(name = "Client", description = "Gestion des Clients")
@@ -45,5 +46,9 @@ public class ClientController {
     @DeleteMapping("/{id}")
     public void delete(@PathVariable Long id) {
         clientService.remove(id);
+    }
+    @GetMapping("/stats/reservations")
+    public List<StatClientDTO> nbReservationsParClient() {
+        return clientService.nbReservationsParClient();
     }
 }
